@@ -1,0 +1,19 @@
+name: Collecte des offres
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  collecte:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 collecte.py
+      - run: |
+          git config user.name "collecteur"
+          git config user.email "actions@users.noreply.github.com"
+          git add offres.json historique.txt
+          git commit -m "Collecte du jour" || exit 0
+          git push
