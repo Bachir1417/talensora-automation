@@ -1,0 +1,5 @@
+[
+  {"nom": "ReliefWeb", "url": "https://reliefweb.int/jobs/rss.xml", "actif": false, "filtrer_senegal": true},
+  {"nom": "EmploiDakar", "url": "https://www.emploidakar.com/feed/", "actif": false, "filtrer_senegal": false},
+  {"nom": "SeneJobs", "url": "https://senejobs.com/feed/", "actif": false, "filtrer_senegal": false}
+]
