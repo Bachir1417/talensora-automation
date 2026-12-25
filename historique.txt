@@ -1,0 +1,4 @@
+--- 2026-12-25 (0 offres)
+TEST  ReliefWeb : flux lisible, 2 offre(s), non collectée (actif=false)
+ECHEC EmploiDakar : not well-formed (invalid token): line 21, column 39
+ECHEC SeneJobs : HTTP Error 404: Not Found
