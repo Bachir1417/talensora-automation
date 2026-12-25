@@ -11,6 +11,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 collecte.py
+        env:
+          JOOBLE_KEY: ${{ secrets.JOOBLE_KEY }}
       - run: |
           git config user.name "collecteur"
           git config user.email "actions@users.noreply.github.com"

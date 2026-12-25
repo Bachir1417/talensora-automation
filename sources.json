@@ -1,5 +1,4 @@
 [
-  {"nom": "ReliefWeb", "url": "https://reliefweb.int/jobs/rss.xml", "actif": false, "filtrer_senegal": true},
-  {"nom": "EmploiDakar", "url": "https://www.emploidakar.com/feed/", "actif": false, "filtrer_senegal": false},
-  {"nom": "SeneJobs", "url": "https://senejobs.com/feed/", "actif": false, "filtrer_senegal": false}
+  {"nom": "Jooble", "type": "jooble", "actif": true, "domaine": "fr.jooble.org", "lieu": "Sénégal",
+   "recherches": ["emploi", "stage", "ingénieur", "technicien", "comptable", "commercial"]}
 ]

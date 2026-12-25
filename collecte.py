@@ -1,5 +1,5 @@
-"""Collecte les offres des flux RSS/Atom autorisés (sources.json) et écrit offres.json."""
-import datetime as dt, email.utils, html, json, re, urllib.request
+"""Collecte les offres (API Jooble et flux RSS/Atom de sources.json) et écrit offres.json."""
+import datetime as dt, email.utils, html, json, os, re, urllib.request
 import xml.etree.ElementTree as ET
 
 VILLES = ["Dakar","Diamniadio","Pikine","Guédiawaye","Rufisque","Thiès","Mbour","Saly","Saint-Louis",
@@ -53,13 +53,47 @@ def lire(source, xml):
             "lieu": ville or ("Sénégal" if pays else None), "date": date, "source": source["nom"]})
     return offres
 
+def lire_jooble(source, donnees):
+    offres = []
+    for j in donnees.get("jobs") or []:
+        titre, url = texte(j.get("title"))[:190], str(j.get("link") or "")
+        if not titre or not url.startswith("https://"): continue
+        desc = texte(j.get("snippet"))[:600]
+        tout = f"{titre} {desc} {j.get('type') or ''}"
+        if re.search(ARNAQUE, tout, re.I): continue
+        lieu = texte(j.get("location"))
+        ville = next((v for v in VILLES if re.search(rf"\b{v}\b", lieu, re.I)), None)
+        date = str(j.get("updated") or "")[:10]
+        try:
+            if (dt.date.today() - dt.date.fromisoformat(date)).days > 30: continue
+        except ValueError: date = None
+        offres.append({"titre": titre, "url": url, "description": desc,
+            "entreprise": texte(j.get("company")), "contrat": trouve(CONTRATS, tout),
+            "mode": trouve(MODES, tout), "lieu": ville or lieu or None, "date": date,
+            "source": source["nom"]})
+    return offres
+
+def jooble(source):
+    cle = os.environ.get("JOOBLE_KEY", "").strip()
+    if not cle: raise RuntimeError("secret JOOBLE_KEY absent")
+    offres = []
+    for mot in source["recherches"]:
+        corps = json.dumps({"keywords": mot, "location": source["lieu"]}).encode()
+        req = urllib.request.Request(f"https://{source['domaine']}/api/{cle}", data=corps,
+            headers={"Content-Type": "application/json", "User-Agent": "TalentSora-Collecteur/1.0"})
+        with urllib.request.urlopen(req, timeout=30) as r: offres += lire_jooble(source, json.load(r))
+    return offres
+
 def main():
     with open("sources.json", encoding="utf-8") as f: sources = json.load(f)
     toutes, vues, journal = [], set(), []
     for s in sources:
         try:
-            req = urllib.request.Request(s["url"], headers={"User-Agent": "TalentSora-Collecteur/1.0"})
-            with urllib.request.urlopen(req, timeout=30) as r: trouvees = lire(s, r.read(3_000_000))
+            if s.get("type") == "jooble":
+                trouvees = jooble(s)
+            else:
+                req = urllib.request.Request(s["url"], headers={"User-Agent": "TalentSora-Collecteur/1.0"})
+                with urllib.request.urlopen(req, timeout=30) as r: trouvees = lire(s, r.read(3_000_000))
             if not s.get("actif"):
                 journal.append(f"TEST  {s['nom']} : flux lisible, {len(trouvees)} offre(s), non collectée (actif=false)"); continue
             for o in trouvees:
