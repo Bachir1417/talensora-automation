@@ -10,6 +10,7 @@ CONTRATS = {"Stage": r"\b(stage|stagiaire|internship)\b", "Alternance": r"\b(alt
             "Freelance": r"\bfreelance\b", "Intérim": r"\bint[ée]rim"}
 MODES = {"Télétravail": r"télétravail|full remote", "Hybride": r"\bhybride\b", "Sur site": r"\bsur site\b|présentiel"}
 ARNAQUE = r"frais (de |d['’])?(dossier|inscription|formation)|orange money|western union|moneygram|envoyez.{0,30}(argent|fcfa)"
+AILLEURS = r"\b(france|togo|lom[ée]|b[ée]nin|cotonou|c[ôo]te d.ivoire|abidjan|mali|bamako|guin[ée]e|conakry|burkina|ouagadougou|niger|niamey|cameroun|douala|maroc|casablanca|paris|lyon)\b"
 
 def texte(brut):
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", html.unescape(brut or "")))).strip()
@@ -62,14 +63,17 @@ def lire_jooble(source, donnees):
         tout = f"{titre} {desc} {j.get('type') or ''}"
         if re.search(ARNAQUE, tout, re.I): continue
         lieu = texte(j.get("location"))
-        ville = next((v for v in VILLES if re.search(rf"\b{v}\b", lieu, re.I)), None)
+        # Jooble classe parfois des postes étrangers en « Sénégal » : on exige une ville sénégalaise.
+        # Saint-Louis est ignorée ici car ce nom existe aussi en France.
+        ville = next((v for v in VILLES if v != "Saint-Louis" and re.search(rf"\b{v}\b", f"{titre} {lieu} {desc}", re.I)), None)
+        if not ville or re.search(AILLEURS, f"{titre} {lieu}", re.I): continue
         date = str(j.get("updated") or "")[:10]
         try:
             if (dt.date.today() - dt.date.fromisoformat(date)).days > 30: continue
         except ValueError: date = None
         offres.append({"titre": titre, "url": url, "description": desc,
             "entreprise": texte(j.get("company")), "contrat": trouve(CONTRATS, tout),
-            "mode": trouve(MODES, tout), "lieu": ville or lieu or None, "date": date,
+            "mode": trouve(MODES, tout), "lieu": ville, "date": date,
             "source": source["nom"]})
     return offres
 

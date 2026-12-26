@@ -1,4 +1,4 @@
 [
-  {"nom": "Jooble", "type": "jooble", "actif": true, "domaine": "fr.jooble.org", "lieu": "Sénégal",
+  {"nom": "Jooble", "type": "jooble", "actif": true, "domaine": "fr.jooble.org", "lieu": "Dakar",
    "recherches": ["emploi", "stage", "ingénieur", "technicien", "comptable", "commercial"]}
 ]
