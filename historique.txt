@@ -4,3 +4,5 @@ ECHEC EmploiDakar : not well-formed (invalid token): line 21, column 39
 ECHEC SeneJobs : HTTP Error 404: Not Found
 --- 2026-12-25 (4 offres)
 OK    Jooble : 4 offre(s)
+--- 2026-12-26 (0 offres)
+OK    Jooble : 0 offre(s)
